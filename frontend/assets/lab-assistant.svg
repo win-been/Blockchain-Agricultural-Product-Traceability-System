@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 520" role="img" aria-label="Lab safety assistant sticker">
+  <defs>
+    <linearGradient id="body" x1="160" y1="120" x2="360" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#39c3da"/>
+      <stop offset="0.58" stop-color="#13a8bd"/>
+      <stop offset="1" stop-color="#087d8d"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="110" y1="270" x2="410" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f0b832"/>
+      <stop offset="0.52" stop-color="#ffd064"/>
+      <stop offset="1" stop-color="#ce8420"/>
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#11313a" flood-opacity="0.24"/>
+    </filter>
+    <filter id="innerGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+  <ellipse cx="260" cy="420" rx="132" ry="28" fill="#17333a" opacity="0.12"/>
+  <g filter="url(#softShadow)">
+    <path d="M161 279c-34 9-57-3-70-25" fill="none" stroke="#0f93a5" stroke-width="22" stroke-linecap="round"/>
+    <path d="M359 279c34 9 57-3 70-25" fill="none" stroke="#0f93a5" stroke-width="22" stroke-linecap="round"/>
+    <circle cx="84" cy="247" r="13" fill="#12a8bd"/>
+    <circle cx="436" cy="247" r="13" fill="#12a8bd"/>
+    <path d="M198 348h124v54c0 12-10 22-22 22h-80c-12 0-22-10-22-22z" fill="#f7fbfb"/>
+    <path d="M198 348l62 52 62-52v54c0 12-10 22-22 22h-80c-12 0-22-10-22-22z" fill="#e8f0f1"/>
+    <circle cx="260" cy="248" r="118" fill="url(#body)" filter="url(#innerGlow)"/>
+    <path d="M206 183c28-28 85-30 112 0" fill="none" stroke="#b9f3f7" stroke-width="10" stroke-linecap="round" opacity="0.52"/>
+    <path d="M205 323l55 55 55-55" fill="#fbffff"/>
+    <path d="M205 323l55 55 55-55" fill="none" stroke="#dde9eb" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M184 238c0-19 15-34 34-34h84c19 0 34 15 34 34v2c0 19-15 34-34 34h-84c-19 0-34-15-34-34z" fill="#102631"/>
+    <circle cx="226" cy="239" r="13" fill="#0a1117"/>
+    <circle cx="294" cy="239" r="13" fill="#0a1117"/>
+    <circle cx="231" cy="234" r="4" fill="#f2fbff"/>
+    <circle cx="299" cy="234" r="4" fill="#f2fbff"/>
+    <path d="M248 268c8 8 16 8 24 0" fill="none" stroke="#ff6176" stroke-width="8" stroke-linecap="round"/>
+    <ellipse cx="260" cy="316" rx="154" ry="31" fill="none" stroke="url(#ring)" stroke-width="24"/>
+    <path d="M126 307c60 27 208 30 268-1" fill="none" stroke="#f6c85c" stroke-width="9" stroke-linecap="round" opacity="0.84"/>
+    <rect x="153" y="284" width="35" height="25" rx="8" fill="#f0ad27" transform="rotate(-10 170.5 296.5)"/>
+    <rect x="333" y="284" width="35" height="25" rx="8" fill="#f0ad27" transform="rotate(10 350.5 296.5)"/>
+    <path d="M223 421v32M297 421v32" stroke="#17333a" stroke-width="12" stroke-linecap="round"/>
+    <path d="M198 452h49M273 452h49" stroke="#17333a" stroke-width="12" stroke-linecap="round"/>
+  </g>
+  <g opacity="0.88">
+    <rect x="372" y="130" width="44" height="44" rx="13" fill="#ffe2a1" stroke="#d99b20" stroke-width="5"/>
+    <path d="M382 154h24M394 142v24" stroke="#d99b20" stroke-width="5" stroke-linecap="round"/>
+    <rect x="101" y="140" width="48" height="38" rx="12" fill="#e8fbfb" stroke="#10a7b8" stroke-width="5"/>
+    <path d="M115 159h20" stroke="#10a7b8" stroke-width="5" stroke-linecap="round"/>
+  </g>
+</svg>

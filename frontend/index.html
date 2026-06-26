@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>高校实验室危化品链上监管平台</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/labsafety-mark.svg">
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <section id="login-screen" class="login-screen">
+      <header class="login-header">
+        <div class="login-logo"><span class="logo-dots" aria-hidden="true"></span><strong>LabSafety Chain</strong></div>
+        <nav class="login-nav" aria-label="入口说明">
+          <span>系统总览</span>
+          <span>链上核验</span>
+          <span>多端协同</span>
+          <span>答辩演示</span>
+        </nav>
+        <button id="login-open-btn" class="login-top-button" type="button">登录</button>
+      </header>
+      <div class="login-offer">
+        <span>课程项目演示 - FISCO BCOS + WeBASE 链上监管 / 多端协同 / 哈希核验</span>
+        <div><strong>4</strong><small>合约</small></div>
+        <div><strong>36</strong><small>区块</small></div>
+        <div><strong>3</strong><small>端</small></div>
+      </div>
+      <canvas id="login-particles" class="login-particles" aria-hidden="true"></canvas>
+      <div class="login-visual" aria-hidden="true">
+        <div class="grid-plane"></div>
+        <div class="visual-plate">
+          <div class="mock-app">
+            <aside class="mock-sidebar">
+              <span class="mock-mark"></span>
+              <b>Home</b>
+              <b class="active">Overview</b>
+              <b>Ledger</b>
+              <b>Evidence</b>
+              <b>Audit</b>
+              <b>Reports</b>
+            </aside>
+            <div class="mock-content">
+              <div class="mock-topline">
+                <span>Lab safety dashboard</span>
+                <em>group0 · block 36</em>
+              </div>
+              <div class="mock-card mock-profit">
+                <span>On-chain status</span>
+                <strong>4 contracts verified</strong>
+                <div class="mock-bars">
+                  <i></i>
+                  <i></i>
+                </div>
+              </div>
+              <div class="mock-table">
+                <div><span>Jun 19</span><strong>Qualification hash</strong><em>matched</em></div>
+                <div><span>Jun 19</span><strong>Inspection record</strong><em>warning</em></div>
+                <div><span>Jun 19</span><strong>Evidence receipt</strong><em>stored</em></div>
+              </div>
+            </div>
+          </div>
+          <div class="mock-float mock-due">
+            <span>DUE TODAY</span>
+            <strong>Safety audit batch</strong>
+          </div>
+          <div class="mock-float mock-ok">
+            <span>Hash verify</span>
+            <strong>On schedule</strong>
+          </div>
+        </div>
+      </div>
+      <div class="login-copy">
+        <p class="eyebrow">FISCO BCOS + WeBASE</p>
+        <h1>一套面向高校实验室的链上安全治理系统</h1>
+        <p class="login-subtitle">把准入、角色、危化品台账、巡检照片和整改回执整理成可核验的证据链。</p>
+        <button id="login-hero-btn" class="primary hero-login-button" type="button">登录演示系统</button>
+        <div class="login-proof-strip" aria-label="演示账号">
+          <span>PC 管理端：admin</span>
+          <span>仓管员：warehouse</span>
+          <span>巡检移动端：inspector</span>
+          <span>监管端：regulator</span>
+        </div>
+      </div>
+      <form id="login-form" class="login-card" aria-label="登录面板">
+        <div class="login-card-head">
+          <div>
+            <span>LabSafety Chain</span>
+            <strong>选择入口登录</strong>
+          </div>
+          <button id="login-close-btn" type="button" aria-label="关闭登录面板">×</button>
+        </div>
+        <div class="login-fields">
+          <label>
+            账号
+            <input name="username" value="admin" autocomplete="username" required>
+          </label>
+          <label>
+            密码
+            <input name="password" type="password" value="123456" autocomplete="current-password" required>
+          </label>
+          <label class="portal-lock">
+            当前入口
+            <select id="role-select" name="role">
+              <option value="admin">PC 管理端</option>
+              <option value="warehouse">仓管员</option>
+              <option value="inspector">巡检移动端</option>
+              <option value="regulator">监管端</option>
+            </select>
+            <span id="portal-route-hint" class="portal-route-hint">选择入口后登录，进入后仅显示对应端内容</span>
+          </label>
+        </div>
+        <button class="primary wide" type="submit">进入系统</button>
+        <div class="login-hints">
+          <span>admin / 123456</span>
+          <span>warehouse / 123456</span>
+          <span>inspector / 123456</span>
+          <span>regulator / 123456</span>
+        </div>
+        <p id="login-error" class="form-error"></p>
+      </form>
+    </section>
+
+    <div id="app-shell" class="app-shell hidden">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <div>
+            <strong>LabSafety Chain</strong>
+            <span>多合约链上监管</span>
+          </div>
+        </div>
+        <nav class="nav" id="portal-nav">
+          <div class="nav-label" data-portal-only="pc">PC 管理</div>
+          <button class="nav-item active" data-view="pc" data-portal-only="pc" data-section="overview">总览工作台</button>
+          <button class="nav-item" data-view="pc" data-portal-only="pc" data-section="institution">机构准入</button>
+          <button class="nav-item" data-view="pc" data-portal-only="pc" data-section="user">用户身份</button>
+          <button class="nav-item" data-view="pc" data-portal-only="pc" data-section="warehouse">仓管复核</button>
+          <button class="nav-item" data-view="pc" data-portal-only="pc" data-section="chemical">危化品台账</button>
+          <button class="nav-item" data-view="pc" data-portal-only="pc" data-section="evidence">文件存证</button>
+          <button class="nav-item" data-view="pc" data-portal-only="pc" data-section="intelligence">智能研判</button>
+          <button class="nav-item" data-view="pc" data-portal-only="pc" data-section="source">合约源码</button>
+          <div class="nav-label" data-portal-only="mobile">巡检移动端</div>
+          <button class="nav-item" data-view="mobile" data-portal-only="mobile" data-section="mobile-overview">现场看板</button>
+          <button class="nav-item" data-view="mobile" data-portal-only="mobile" data-section="mobile-tasks">今日任务</button>
+          <button class="nav-item" data-view="mobile" data-portal-only="mobile" data-section="mobile-scan">扫码核验</button>
+          <button class="nav-item" data-view="mobile" data-portal-only="mobile" data-section="mobile-submit">巡检上报</button>
+          <button class="nav-item" data-view="mobile" data-portal-only="mobile" data-section="mobile-offline">离线回执</button>
+          <div class="nav-label" data-portal-only="regulator">监管端</div>
+          <button class="nav-item" data-view="regulator" data-portal-only="regulator" data-section="reg-overview">监管总览</button>
+          <button class="nav-item" data-view="regulator" data-portal-only="regulator" data-section="reg-audit">审计清单</button>
+          <button class="nav-item" data-view="regulator" data-portal-only="regulator" data-section="reg-verify">哈希校验</button>
+          <button class="nav-item" data-view="regulator" data-portal-only="regulator" data-section="reg-risk">风险热力图</button>
+          <button class="nav-item" data-view="regulator" data-portal-only="regulator" data-section="reg-lineage">证据谱系</button>
+          <button class="nav-item" data-view="regulator" data-portal-only="regulator" data-section="reg-report">报告目录</button>
+        </nav>
+        <div class="side-status">
+          <span>WeBASE-Front</span>
+          <strong id="webase-url">--</strong>
+        </div>
+        <div class="side-status">
+          <span>当前身份</span>
+          <strong id="current-role">--</strong>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">实验室危化品全流程链上治理</p>
+            <h2 id="view-title">PC 管理端</h2>
+          </div>
+          <div class="top-actions">
+            <button id="export-report-btn" data-portal-only="regulator">导出监管报告</button>
+            <button id="refresh-btn">刷新链上数据</button>
+            <button id="logout-btn">退出登录</button>
+          </div>
+        </header>
+
+        <section id="action-feedback" class="action-feedback" hidden>
+          <div class="feedback-mark" aria-hidden="true"></div>
+          <div>
+            <strong id="feedback-title">等待操作</strong>
+            <span id="feedback-detail">提交后会在这里显示链上回执。</span>
+          </div>
+          <small id="feedback-meta">--</small>
+        </section>
+
+        <section id="pc-view" class="view active">
+          <section class="pc-overview pc-module active" data-pc-section="overview">
+        <section class="command-hero">
+          <div class="command-copy">
+            <span class="system-pill">WeBASE 实时联动</span>
+            <h3>准入、身份、存证、巡检在同一条证据链上闭环</h3>
+            <div class="flow-chips">
+              <span>机构准入</span>
+              <span>角色确权</span>
+              <span>危化台账</span>
+              <span>文件存证</span>
+            </div>
+          </div>
+          <div class="hero-agent" aria-hidden="true">
+            <img class="mascot-sticker" src="/assets/lab-assistant.svg" alt="">
+            <div class="ledger-scan">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="metric-strip">
+          <div class="metric-card">
+            <span>当前群组</span>
+            <strong id="group-id">--</strong>
+          </div>
+          <div class="metric-card">
+            <span>区块高度</span>
+            <strong id="block-number">--</strong>
+          </div>
+          <div class="metric-card">
+            <span>启用合约</span>
+            <strong id="contract-count">--</strong>
+          </div>
+          <div class="metric-card alert">
+            <span>异常记录</span>
+            <strong id="warning-count">--</strong>
+          </div>
+          <div class="metric-card risk">
+            <span>风险指数</span>
+            <strong id="risk-score">--</strong>
+          </div>
+          <div class="metric-card">
+            <span>待办审批</span>
+            <strong id="pending-count">--</strong>
+          </div>
+        </section>
+
+
+            <div class="dashboard-grid">
+            <article class="panel span-2">
+              <div class="panel-title">
+                <h3>合约运行矩阵</h3>
+                <span id="contract-sync">--</span>
+              </div>
+              <div id="contract-grid" class="contract-grid"></div>
+            </article>
+            <article class="panel span-2 recent-ops-card">
+              <div class="panel-title">
+                <h3>最新链上操作</h3>
+                <span>提交后先看这里，再等主列表刷新</span>
+              </div>
+              <div id="overview-audit-log" class="operation-log"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-title">
+                <h3>最近链上回执</h3>
+              </div>
+              <dl id="receipt-box" class="receipt-box">
+                <dt>状态</dt>
+                <dd>等待交易</dd>
+              </dl>
+            </article>
+            </div>
+            <section class="evidence-weave" aria-label="链上闭环路径">
+              <div class="weave-copy">
+                <span class="section-kicker">事故追责口径</span>
+                <h3>从一瓶危化品到一份监管报告，只保留可核验的证据节点</h3>
+                <p>系统把机构资质、人员角色、危化品台账、巡检照片哈希和整改回执拆成独立合约，监管端只需要按哈希和对象编号串联证据，不依赖单方数据库解释。</p>
+              </div>
+              <div class="weave-track">
+                <div><span>01</span><strong>机构准入</strong><em>资质哈希</em></div>
+                <div><span>02</span><strong>角色确权</strong><em>操作地址</em></div>
+                <div><span>03</span><strong>领用巡检</strong><em>业务记录</em></div>
+                <div><span>04</span><strong>文件存证</strong><em>照片 / 回执</em></div>
+                <div><span>05</span><strong>监管抽查</strong><em>哈希校验</em></div>
+              </div>
+            </section>
+          </section>
+
+
+          <div class="intelligence-grid pc-module" data-pc-section="intelligence" hidden>
+            <article class="panel span-2">
+              <div class="panel-title">
+                <h3>证据链流图</h3>
+                <span>准入 / 身份 / 存证 / 巡检关系</span>
+              </div>
+              <div id="evidence-flow" class="evidence-flow"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-title">
+                <h3>风险雷达</h3>
+                <span>自动根据链上记录计算</span>
+              </div>
+              <div id="risk-radar" class="risk-radar"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-title">
+                <h3>研判依据</h3>
+                <span>给答辩讲业务闭环</span>
+              </div>
+              <div class="decision-basis">
+                <div><strong>异常影响</strong><span>warning 记录越多，风险指数越高</span></div>
+                <div><strong>证据覆盖</strong><span>资质、照片、回执三类文件越完整，风险越低</span></div>
+                <div><strong>角色完整</strong><span>管理员、仓管员、巡检人员缺失会增加审计风险</span></div>
+              </div>
+            </article>
+          </div>
+
+          <div class="management-grid operational-layout">
+            <article class="panel pc-module-card" data-pc-section="intelligence" hidden>
+              <div class="panel-title">
+                <h3>审批中心</h3>
+                <span>领用 / 整改 / 资质复核</span>
+              </div>
+              <div id="approval-list" class="approval-list"></div>
+            </article>
+
+            <article class="panel pc-module-card" data-pc-section="intelligence" hidden>
+              <div class="panel-title">
+                <h3>应急预案</h3>
+                <span>异常事件处置流</span>
+              </div>
+              <div id="emergency-panel" class="emergency-panel"></div>
+            </article>
+
+            <article class="panel pc-module-card" data-pc-section="institution" hidden>
+              <div class="panel-title">
+                <h3>机构准入</h3>
+                <span>企业入驻 / 资质上链 / 权限开通注销</span>
+              </div>
+              <div class="module-brief institution-brief">
+                <div><strong>准入审查</strong><span>许可证、资质哈希、实验室编号一次核验</span></div>
+                <div><strong>权限状态</strong><span>ENABLED / SUSPENDED / DISABLED 全程留痕</span></div>
+                <div><strong>监管依据</strong><span>机构变更记录同步进入审计清单</span></div>
+              </div>
+              <div class="module-workflow">
+                <div><span>申请</span><strong>实验室提交入驻</strong><small>名称、许可证、责任范围</small></div>
+                <div><span>存证</span><strong>资质文件哈希上链</strong><small>原文件留本地，链上只存摘要</small></div>
+                <div><span>开通</span><strong>启用危化品领用权限</strong><small>状态变更进入审计清单</small></div>
+                <div><span>注销</span><strong>暂停或关闭权限</strong><small>保留历史记录用于追责</small></div>
+              </div>
+              <div id="institution-list" class="data-list"></div>
+              <div class="log-panel">
+                <div class="log-panel-title"><strong>机构链上操作流水</strong><span>企业入驻、资质上链、权限变更都会进入这里</span></div>
+                <div id="institution-audit-log" class="operation-log compact"></div>
+              </div>
+              <form id="institution-form" class="compact-form">
+                <input name="orgId" placeholder="机构编号" required>
+                <input name="orgName" placeholder="机构名称" value="材料化学实验中心" required>
+                <input name="licenseNo" placeholder="许可证号" value="CQ-LAB-2026-NEW" required>
+                <button class="primary" type="submit">企业入驻</button>
+              </form>
+              <form id="qualification-form" class="compact-form two">
+                <input name="orgId" value="ORG-LAB-A203" placeholder="机构编号" required>
+                <input name="qualificationHash" placeholder="资质哈希" required>
+                <button type="submit">资质上链</button>
+              </form>
+              <form id="permission-form" class="compact-form three">
+                <input name="orgId" value="ORG-LAB-A203" placeholder="机构编号" required>
+                <select name="status">
+                  <option value="ENABLED">开通权限</option>
+                  <option value="DISABLED">注销权限</option>
+                  <option value="SUSPENDED">暂停权限</option>
+                </select>
+                <input name="reason" value="资质复核通过" placeholder="处理原因" required>
+                <button type="submit">权限变更</button>
+              </form>
+            </article>
+
+            <article class="panel span-2 pc-module-card" data-pc-section="user" hidden>
+              <div class="panel-title">
+                <h3>用户身份</h3>
+                <span>仓管员 / 巡检人员 / 管理员确权</span>
+              </div>
+              <div class="module-brief role-brief">
+                <div><strong>角色确权</strong><span>管理员、仓管员、巡检人员、监管人员上链</span></div>
+                <div><strong>职责边界</strong><span>领用、复核、巡检、审计按角色拆分</span></div>
+                <div><strong>追责线索</strong><span>操作人地址与业务记录关联</span></div>
+              </div>
+              <div class="role-matrix">
+                <div><strong>管理员</strong><span>机构准入、权限审批、异常复核</span></div>
+                <div><strong>仓管员</strong><span>入库、领用发放、余量复核</span></div>
+                <div><strong>巡检人员</strong><span>现场扫码、照片存证、异常上报</span></div>
+                <div><strong>监管人员</strong><span>哈希校验、抽查批次、监管报告</span></div>
+              </div>
+              <div id="user-list" class="data-list"></div>
+              <div class="log-panel">
+                <div class="log-panel-title"><strong>身份链上操作流水</strong><span>管理员、仓管员、巡检人员确权后在这里留痕</span></div>
+                <div id="user-audit-log" class="operation-log compact"></div>
+              </div>
+              <div class="identity-forms">
+                <form id="user-form" class="compact-form">
+                  <input name="userId" placeholder="用户编号" required>
+                  <input name="userName" value="新巡检员" placeholder="姓名" required>
+                  <select name="role">
+                    <option value="ADMIN">管理员</option>
+                    <option value="WAREHOUSE">仓管员</option>
+                    <option value="INSPECTOR">巡检人员</option>
+                    <option value="REGULATOR">监管人员</option>
+                  </select>
+                  <input name="orgId" value="ORG-LAB-A203" placeholder="机构编号" required>
+                  <button class="primary" type="submit">身份上链</button>
+                </form>
+                <form id="user-role-form" class="compact-form two">
+                  <input name="userId" value="U-WH-002" placeholder="用户编号" required>
+                  <select name="role">
+                    <option value="WAREHOUSE">调整为仓管员</option>
+                    <option value="INSPECTOR">调整为巡检人员</option>
+                    <option value="ADMIN">调整为管理员</option>
+                    <option value="REGULATOR">调整为监管人员</option>
+                  </select>
+                  <select name="status">
+                    <option value="ACTIVE">启用</option>
+                    <option value="SUSPENDED">暂停</option>
+                  </select>
+                  <button type="submit">角色变更</button>
+                </form>
+                <form id="user-deactivate-form" class="compact-form two danger-form">
+                  <input name="userId" value="U-INSP-003" placeholder="用户编号" required>
+                  <input name="reason" value="离岗或权限到期" placeholder="注销原因" required>
+                  <button type="submit">身份注销</button>
+                </form>
+              </div>
+            </article>
+
+            <article class="panel span-2 pc-module-card warehouse-console" data-pc-section="warehouse" hidden>
+              <div class="panel-title">
+                <h3>仓管复核</h3>
+                <span>入库 / 发放 / 余量 / 归还复核</span>
+              </div>
+              <div class="module-brief warehouse-brief">
+                <div><strong>入库复核</strong><span>双人确认、位置绑定、哈希留证</span></div>
+                <div><strong>领用发放</strong><span>按审批单发放，关联危化品编号</span></div>
+                <div><strong>余量盘点</strong><span>余量异常会进入监管端风险热力图</span></div>
+              </div>
+              <div class="warehouse-stage">
+                <div><span>01</span><strong>核对审批单</strong><em>人员角色 + 机构权限</em></div>
+                <div><span>02</span><strong>确认库存位置</strong><em>防爆柜 / 批次 / 余量</em></div>
+                <div><span>03</span><strong>发放或归还</strong><em>写入 LabSafetyLedger</em></div>
+                <div><span>04</span><strong>补充回执</strong><em>进入 EvidenceArchive</em></div>
+              </div>
+              <div id="warehouse-list" class="warehouse-list"></div>
+              <div class="log-panel">
+                <div class="log-panel-title"><strong>仓管操作流水</strong><span>入库、领用发放、余量复核提交后立即出现</span></div>
+                <div id="warehouse-audit-log" class="operation-log compact"></div>
+              </div>
+              <form id="warehouse-record-form" class="compact-form warehouse-form">
+                <input name="chemicalId" value="CHEM-ACETONE-001" placeholder="危化品编号" required>
+                <select name="action">
+                  <option>入库登记</option>
+                  <option>领用发放</option>
+                  <option>余量复核</option>
+                  <option>归还核验</option>
+                  <option>异常整改</option>
+                </select>
+                <input name="operatorName" value="赵老师" placeholder="仓管员" required>
+                <input name="location" value="A203 防爆柜 02" placeholder="库位" required>
+                <input name="quantity" value="发放 50ml / 余量 380ml" placeholder="数量与余量" required>
+                <input name="note" value="按审批单发放，已完成双人复核" placeholder="复核说明" required>
+                <label class="checkline"><input name="warning" type="checkbox"> 库存异常</label>
+                <button class="primary" type="submit">仓管记录上链</button>
+              </form>
+            </article>
+            <article class="panel span-2 pc-module-card" data-pc-section="chemical" hidden>
+              <div class="panel-title">
+                <h3>危化品台账与安全记录</h3>
+                <span>登记 / 领用 / 巡检 / 整改</span>
+              </div>
+              <div class="module-brief chemical-brief">
+                <div><strong>库存视图</strong><span>按危化品编号追踪入库、领用、归还</span></div>
+                <div><strong>风险动作</strong><span>安全巡检和异常整改可标记 warning</span></div>
+                <div><strong>位置管理</strong><span>防爆柜、实验台、责任人信息同步记录</span></div>
+              </div>
+              <div class="custody-map">
+                <div><span>防爆柜</span><strong>A203-02</strong><small>双人复核</small></div>
+                <div><span>领用台</span><strong>实验台 05</strong><small>拍照留证</small></div>
+                <div><span>余量</span><strong>430ml</strong><small>与台账一致</small></div>
+                <div><span>异常</span><strong>柜门复锁</strong><small>整改中</small></div>
+              </div>
+              <div id="chemical-list" class="chemical-list"></div>
+              <section class="warning-review-panel">
+                <div class="panel-title compact-title">
+                  <h3>异常审视台</h3>
+                  <span>对 warning 记录追加复核结论，不修改原始链上记录</span>
+                </div>
+                <div id="warning-review-list" class="warning-review-list"></div>
+              </section>
+              <div class="log-panel">
+                <div class="log-panel-title"><strong>台账链上操作流水</strong><span>登记、领用、巡检、整改记录会同步出现</span></div>
+                <div id="chemical-audit-log" class="operation-log compact"></div>
+              </div>
+              <div class="split-forms">
+                <form id="chemical-form" class="compact-form">
+                  <input name="chemicalId" placeholder="危化品编号" required>
+                  <input name="chemicalName" value="过氧化氢" placeholder="名称" required>
+                  <select name="hazardLevel">
+                    <option>易燃液体</option>
+                    <option>腐蚀品</option>
+                    <option>氧化剂</option>
+                    <option>剧毒/高危</option>
+                  </select>
+                  <input name="labName" value="区块链安全实验室 A203" placeholder="实验室" required>
+                  <input name="custodian" value="陈老师" placeholder="责任人" required>
+                  <button class="primary" type="submit">登记危化品</button>
+                </form>
+                <form id="record-form" class="compact-form">
+                  <input name="chemicalId" value="CHEM-20260618-001" placeholder="危化品编号" required>
+                  <select name="action">
+                    <option>入库登记</option>
+                    <option>领用审批</option>
+                    <option>实际领用</option>
+                    <option>归还核验</option>
+                    <option>安全巡检</option>
+                    <option>异常整改</option>
+                  </select>
+                  <input name="operatorName" value="安全员李同学" placeholder="操作人" required>
+                  <input name="location" value="A203 防爆柜 02" placeholder="位置" required>
+                  <input name="quantity" value="500ml" placeholder="数量" required>
+                  <input name="note" value="巡检正常，柜门锁闭，台账一致" placeholder="备注" required>
+                  <label class="checkline"><input name="warning" type="checkbox"> 异常预警</label>
+                  <button type="submit">记录上链</button>
+                </form>
+              </div>
+            </article>
+
+            <article class="panel pc-module-card" data-pc-section="evidence" hidden>
+              <div class="panel-title">
+                <h3>文件存证</h3>
+                <span>哈希上传 / 哈希校验 / 历史查询</span>
+              </div>
+              <div class="module-brief evidence-brief">
+                <div><strong>通用存证</strong><span>资质、照片、巡检单、整改单都可上传哈希</span></div>
+                <div><strong>快速校验</strong><span>监管端输入哈希即可确认链上是否存在</span></div>
+                <div><strong>隐私友好</strong><span>链上只保存摘要，不上传原始文件</span></div>
+              </div>
+              <div class="hash-lab">
+                <div><span>资质文件</span><strong>qualification</strong><small>EVI-QUAL-001</small></div>
+                <div><span>巡检照片</span><strong>inspection</strong><small>EVI-PHOTO-002</small></div>
+                <div><span>整改回执</span><strong>rectification</strong><small>EVI-FIX-003</small></div>
+              </div>
+              <div class="evidence-tools">
+                <label>
+                  历史查询
+                  <input id="evidence-query" placeholder="按文件名、业务类型、关联对象或哈希查询">
+                </label>
+                <form id="evidence-verify-form" class="inline-verify-form">
+                  <input name="fileHash" placeholder="输入哈希校验是否已存证" required>
+                  <button type="submit">校验哈希</button>
+                </form>
+                <div id="evidence-verify-result" class="verify-result compact-result">等待校验</div>
+              </div>
+              <div id="evidence-list" class="data-list"></div>
+              <div class="log-panel">
+                <div class="log-panel-title"><strong>存证链上操作流水</strong><span>文件哈希上传和校验回执集中查看</span></div>
+                <div id="evidence-audit-log" class="operation-log compact"></div>
+              </div>
+              <form id="evidence-form" class="compact-form">
+                <input name="evidenceId" placeholder="存证编号" required>
+                <input name="fileName" value="巡检记录.pdf" placeholder="文件名" required>
+                <input name="bizType" value="INSPECTION" placeholder="业务类型" required>
+                <input name="relatedId" value="CHEM-20260618-001" placeholder="关联对象" required>
+                <input name="uploaderName" value="李同学" placeholder="上传人" required>
+                <input name="fileHash" placeholder="文件哈希" required>
+                <button class="primary" type="submit">文件存证</button>
+              </form>
+            </article>
+
+            <article class="panel source-panel span-3 pc-module-card" data-pc-section="source" hidden>
+              <div class="panel-title">
+                <h3>合约源码</h3>
+                <select id="source-module">
+                  <option value="lab">危化品台账</option>
+                  <option value="institution">机构准入</option>
+                  <option value="identity">用户身份</option>
+                  <option value="evidence">文件存证</option>
+                </select>
+              </div>
+              <pre id="source-box" class="source-box"></pre>
+            </article>
+          </div>
+        </section>
+
+        <section id="mobile-view" class="view">
+          <div class="mobile-layout mobile-module active" data-mobile-section="mobile-overview">
+            <div class="phone-frame">
+              <div class="phone-top">
+                <span>巡检移动端</span>
+                <strong id="mobile-clock">--</strong>
+              </div>
+              <div class="phone-scene">
+                <img src="/assets/lab-assistant.svg" alt="">
+                <div>
+                  <span>今日巡检</span>
+                  <strong id="mobile-task-summary">0/3 已完成</strong>
+                  <small id="mobile-task-hint">异常项优先复核</small>
+                </div>
+              </div>
+              <div class="task-stack">
+                <div class="task-card active" data-overview-task="task-a203-lock">
+                  <span>A203 防爆柜 02</span>
+                  <strong>无水乙醇余量复核</strong>
+                  <small>关联 CHEM-20260618-001</small>
+                </div>
+                <div class="task-card" data-overview-task="task-a203-desk">
+                  <span>A203 实验台 05</span>
+                  <strong>领用后台面清理</strong>
+                  <small>剩余 200ml，需拍照存证</small>
+                </div>
+                <div class="task-card warning" data-overview-task="task-b116-cycle">
+                  <span>异常复核</span>
+                  <strong>柜门复锁确认</strong>
+                  <small>上次巡检 warning=true</small>
+                </div>
+              </div>
+              <div class="scan-ticket">
+                <span>扫码对象</span>
+                <strong>CHEM-20260618-001</strong>
+                <div class="qr-grid" aria-hidden="true"></div>
+              </div>
+              <div class="mobile-checklist" id="mobile-checklist">
+                <div class="check-head">
+                  <strong>巡检核验清单</strong>
+                  <span id="check-progress">0/5</span>
+                </div>
+                <label><input type="checkbox" checked> 柜门锁闭</label>
+                <label><input type="checkbox" checked> 余量一致</label>
+                <label><input type="checkbox" checked> 标签清晰</label>
+                <label><input type="checkbox"> 温湿度正常</label>
+                <label><input type="checkbox"> 照片已存证</label>
+              </div>
+              <div class="field-ticket">
+                <span>现场风险票据</span>
+                <strong>A203 防爆柜 02</strong>
+                <small>柜门复锁、余量一致、照片待存证</small>
+              </div>
+              <form id="mobile-record-form" class="mobile-form">
+                <input name="chemicalId" value="CHEM-20260618-001" required>
+                <select name="action">
+                  <option>安全巡检</option>
+                  <option>归还核验</option>
+                  <option>异常整改</option>
+                </select>
+                <input name="operatorName" value="李同学" required>
+                <input name="location" value="A203 防爆柜 02" required>
+                <input name="quantity" value="剩余200ml" required>
+                <textarea name="note" rows="3" required>移动端巡检提交，柜门锁闭，余量一致</textarea>
+                <label class="checkline"><input name="warning" type="checkbox"> 标记异常</label>
+                <button class="primary wide" type="submit">提交巡检记录</button>
+              </form>
+            </div>
+            <div class="mobile-side-stack">
+              <div class="panel">
+                <div class="panel-title">
+                  <h3>移动端巡检时间线</h3>
+                  <span>已存提交记录 · 分页查看</span>
+                </div>
+                <div id="mobile-timeline" class="timeline"></div>
+                <div id="mobile-timeline-pager" class="timeline-pager" hidden></div>
+              </div>
+              <div class="panel">
+                <div class="panel-title">
+                  <h3>现场辅助</h3>
+                  <span>移动巡检专用</span>
+                </div>
+                <div class="field-assist-grid">
+                  <div><strong>拍照存证</strong><span>巡检照片生成哈希后进入文件存证合约</span></div>
+                  <div><strong>整改队列</strong><span>warning 记录优先推送到今日复核</span></div>
+                  <div><strong>离线缓存</strong><span>网络异常时先生成本地回执，恢复后补上链</span></div>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-title">
+                  <h3>离线回执包</h3>
+                  <span>现场网络异常时使用</span>
+                </div>
+                <div class="offline-pack">
+                  <div><strong>本地记录</strong><span>巡检表单、照片摘要、扫码对象</span></div>
+                  <div><strong>恢复上链</strong><span>自动补交 EvidenceArchive 与 LabSafetyLedger</span></div>
+                  <div><strong>冲突处理</strong><span>以链上时间和监管复核为准</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <section class="mobile-workspace mobile-module" data-mobile-section="mobile-tasks" hidden>
+            <article class="panel span-2">
+              <div class="panel-title">
+                <h3>今日任务</h3>
+                <span>现场巡检优先级</span>
+              </div>
+              <div class="task-board">
+                <div class="task-lane urgent">
+                  <span>09:30</span><strong>A203 防爆柜 02</strong><em>异常复核</em>
+                  <p>柜门复锁确认、余量一致性复查、拍照存证。</p>
+                  <button class="primary task-complete-btn" type="button" data-complete-task data-task-id="task-a203-lock" data-chemical-id="CHEM-20260618-001" data-action="今日任务完成" data-location="A203 防爆柜 02" data-quantity="余量一致" data-note="今日任务完成：柜门复锁确认、余量一致性复查、拍照存证。" data-warning="false">完成并上链</button>
+                </div>
+                <div class="task-lane">
+                  <span>10:20</span><strong>A203 实验台 05</strong><em>领用后台面清理</em>
+                  <p>检查标签、台账余量、危险废液暂存状态。</p>
+                  <button class="primary task-complete-btn" type="button" data-complete-task data-task-id="task-a203-desk" data-chemical-id="CHEM-20260618-001" data-action="今日任务完成" data-location="A203 实验台 05" data-quantity="台面已清理" data-note="今日任务完成：检查标签、台账余量、危险废液暂存状态。" data-warning="false">完成并上链</button>
+                </div>
+                <div class="task-lane">
+                  <span>14:00</span><strong>B116 试剂柜</strong><em>周期巡检</em>
+                  <p>温湿度、通风、双人复核记录抽查。</p>
+                  <button class="primary task-complete-btn" type="button" data-complete-task data-task-id="task-b116-cycle" data-chemical-id="CHEM-20260618-001" data-action="今日任务完成" data-location="B116 试剂柜" data-quantity="周期巡检完成" data-note="今日任务完成：温湿度、通风、双人复核记录抽查。" data-warning="false">完成并上链</button>
+                </div>
+              </div>
+            </article>
+            <article class="panel">
+              <div class="panel-title">
+                <h3>路线安排</h3>
+                <span>按楼层排序</span>
+              </div>
+              <div class="route-list">
+                <div><strong>A203</strong><span>高优先级 · 2 项</span></div>
+                <div><strong>B116</strong><span>常规巡检 · 1 项</span></div>
+                <div><strong>库房 01</strong><span>待仓管确认</span></div>
+              </div>
+            </article>
+          </section>
+
+          <section class="mobile-workspace mobile-module" data-mobile-section="mobile-scan" hidden>
+            <article class="panel span-2 scan-console">
+              <div class="panel-title">
+                <h3>扫码核验</h3>
+                <span>对象、台账、文件哈希三项一致</span>
+              </div>
+              <div class="scan-large">
+                <div class="qr-grid" aria-hidden="true"></div>
+                <div>
+                  <span>当前对象</span>
+                  <strong>CHEM-20260618-001</strong>
+                  <p>读取到危化品编号后，自动带出责任人、位置、最近记录和待补充存证。</p>
+                </div>
+              </div>
+            </article>
+            <article class="panel">
+              <div class="panel-title">
+                <h3>核验结果</h3>
+              </div>
+              <div class="verify-stack">
+                <div><strong>台账匹配</strong><span>名称、位置、责任人一致</span></div>
+                <div><strong>记录连续</strong><span>入库、领用、巡检时间完整</span></div>
+                <div><strong>照片待补</strong><span>本次巡检需上传现场照片哈希</span></div>
+              </div>
+            </article>
+          </section>
+
+          <section class="mobile-workspace mobile-module" data-mobile-section="mobile-submit" hidden>
+            <article class="panel span-2">
+              <div class="panel-title">
+                <h3>巡检上报</h3>
+                <span>复用移动端链上表单</span>
+              </div>
+              <div class="submit-guide">
+                <div><span>01</span><strong>扫码确认对象</strong><em>危化品编号、位置、责任人</em></div>
+                <div><span>02</span><strong>填写现场记录</strong><em>余量、柜门、温湿度、备注</em></div>
+                <div><span>03</span><strong>提交上链</strong><em>写入 LabSafetyLedger</em></div>
+                <div><span>04</span><strong>补充照片哈希</strong><em>写入 EvidenceArchive</em></div>
+              </div>
+              <form id="mobile-submit-form" class="mobile-form submit-chain-form">
+                <input name="chemicalId" value="CHEM-20260618-001" placeholder="危化品编号" required>
+                <select name="action">
+                  <option>安全巡检</option>
+                  <option>异常整改</option>
+                  <option>归还核验</option>
+                </select>
+                <input name="operatorName" value="李同学" placeholder="巡检人员" required>
+                <input name="location" value="A203 防爆柜 02" placeholder="巡检位置" required>
+                <input name="quantity" value="剩余200ml" placeholder="余量 / 结果" required>
+                <textarea name="note" rows="3" placeholder="现场记录" required>巡检上报页提交，柜门锁闭，余量一致，照片哈希待补充</textarea>
+                <label class="checkline"><input name="warning" type="checkbox"> 标记异常</label>
+                <button class="primary wide" type="submit">提交上链</button>
+              </form>
+            </article>
+            <article class="panel">
+              <div class="panel-title">
+                <h3>上报状态</h3>
+              </div>
+              <div class="mobile-status-card">
+                <strong id="mobile-submit-status-title">待提交</strong>
+                <span id="mobile-submit-status-detail">填写巡检上报表单并提交后，会生成交易回执并进入移动端时间线。</span>
+              </div>
+            </article>
+          </section>
+
+          <section class="mobile-workspace mobile-module" data-mobile-section="mobile-offline" hidden>
+            <article class="panel span-2">
+              <div class="panel-title">
+                <h3>离线回执包</h3>
+                <span>弱网现场补偿流程</span>
+              </div>
+              <div class="offline-pack wide">
+                <div><strong>本地缓存</strong><span>巡检表单、扫码对象、照片摘要</span></div>
+                <div><strong>恢复上链</strong><span>网络恢复后补交业务记录和文件哈希</span></div>
+                <div><strong>冲突复核</strong><span>与链上最新记录比对，异常交监管端确认</span></div>
+              </div>
+            </article>
+            <article class="panel">
+              <div class="panel-title">
+                <h3>同步队列</h3>
+              </div>
+              <div class="sync-queue">
+                <div><strong>A203 巡检照片</strong><span>等待 EvidenceArchive</span></div>
+                <div><strong>柜门复锁记录</strong><span>等待 LabSafetyLedger</span></div>
+              </div>
+            </article>
+          </section>
+        </section>
+
+        <section id="regulator-view" class="view">
+          <div class="regulator-grid">
+            <article class="panel span-2 regulator-module active" data-regulator-section="reg-overview">
+              <div class="panel-title">
+                <h3>监管驾驶舱</h3>
+                <span>准入、人员、证据、异常闭环</span>
+              </div>
+              <div id="regulator-board" class="regulator-board"></div>
+            </article>
+            <article class="panel regulator-module active" data-regulator-section="reg-overview">
+              <div class="panel-title">
+                <h3>今日监管事项</h3>
+                <span>监管端入口摘要</span>
+              </div>
+              <div class="regulator-todos">
+                <div><strong>待复核异常</strong><span>A203 防爆柜 02 柜门复锁</span></div>
+                <div><strong>待抽查文件</strong><span>资质 PDF、巡检照片、整改回执</span></div>
+                <div><strong>待导出报告</strong><span>形成本周危化品监管结论</span></div>
+              </div>
+            </article>
+            <article class="panel span-3 regulator-module active" data-regulator-section="reg-overview">
+              <div class="panel-title">
+                <h3>监管流程</h3>
+                <span>从抽查到报告</span>
+              </div>
+              <div class="regulator-process">
+                <div><span>01</span><strong>选择抽查对象</strong><em>实验室 / 危化品 / 人员</em></div>
+                <div><span>02</span><strong>核验证据哈希</strong><em>链上 matched 结果</em></div>
+                <div><span>03</span><strong>查看风险热力</strong><em>异常、覆盖率、角色完整性</em></div>
+                <div><span>04</span><strong>形成监管报告</strong><em>导出审计结论</em></div>
+              </div>
+            </article>
+            <article class="panel regulator-module" data-regulator-section="reg-verify" hidden>
+              <div class="panel-title">
+                <h3>哈希校验</h3>
+              </div>
+              <form id="verify-form" class="compact-form">
+                <input name="fileHash" placeholder="输入文件哈希" required>
+                <button class="primary" type="submit">校验哈希</button>
+              </form>
+              <div id="verify-result" class="verify-result">等待校验</div>
+            </article>
+            <article class="panel span-3 regulator-module" data-regulator-section="reg-audit" hidden>
+              <div class="panel-title">
+                <h3>监管审计清单</h3>
+              </div>
+              <div id="audit-table" class="audit-table"></div>
+            </article>
+            <article class="panel span-2 regulator-module" data-regulator-section="reg-risk" hidden>
+              <div class="panel-title">
+                <h3>风险热力图</h3>
+                <span>按实验室 / 物品 / 人员聚合</span>
+              </div>
+              <div id="risk-heatmap" class="risk-heatmap"></div>
+            </article>
+            <article class="panel regulator-module" data-regulator-section="reg-lineage" hidden>
+              <div class="panel-title">
+                <h3>证据谱系</h3>
+                <span>从文件哈希到业务对象</span>
+              </div>
+              <div id="regulator-flow" class="regulator-flow"></div>
+            </article>
+            <article class="panel regulator-module" data-regulator-section="reg-risk" hidden>
+              <div class="panel-title">
+                <h3>处置建议</h3>
+                <span>按风险指数生成</span>
+              </div>
+              <div class="regulator-advice">
+                <div><strong>立即复核</strong><span>A203 防爆柜 02 柜门复锁、余量一致性</span></div>
+                <div><strong>抽查文件</strong><span>抽取资质 PDF、巡检照片、整改单三类哈希</span></div>
+                <div><strong>形成监管函</strong><span>导出报告后作为实验室整改依据</span></div>
+              </div>
+            </article>
+            <article class="panel span-3 regulator-module" data-regulator-section="reg-audit" hidden>
+              <div class="panel-title">
+                <h3>抽查批次</h3>
+                <span>监管端专属</span>
+              </div>
+              <div class="inspection-batches">
+                <div><strong>批次 2026-06-A</strong><span>对象：A203 防爆柜 02</span><em>待复核</em></div>
+                <div><strong>批次 2026-06-B</strong><span>对象：材料化学实验中心</span><em>资质通过</em></div>
+                <div><strong>批次 2026-06-C</strong><span>对象：巡检记录与文件存证</span><em>哈希抽查</em></div>
+              </div>
+            </article>
+            <article class="panel span-3 regulator-module" data-regulator-section="reg-report" hidden>
+              <div class="panel-title">
+                <h3>监管报告目录</h3>
+                <span>导出报告时自动生成</span>
+              </div>
+              <div class="report-outline">
+                <div><span>01</span><strong>合约与区块信息</strong><em>group0 / block / contractId</em></div>
+                <div><span>02</span><strong>准入与角色核验</strong><em>机构、人员、权限状态</em></div>
+                <div><span>03</span><strong>异常与整改链路</strong><em>warning、照片哈希、回执</em></div>
+                <div><span>04</span><strong>抽查结论</strong><em>校验结果与处置建议</em></div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>
